@@ -15,6 +15,8 @@ import { overruled, treatyGate } from '../lib/criteria/treatyGate';
 import Action from '@civ-clone/core-unit/Rules/Action';
 import CityRegistry from '@civ-clone/core-city/CityRegistry';
 import Criterion from '@civ-clone/core-rule/Criterion';
+import Effect from '@civ-clone/core-rule/Effect';
+import CanEnter from '@civ-clone/core-unit/Rules/CanEnter';
 import Detonates from '@civ-clone/base-unit-trait-detonates/Detonates';
 import Fortifies from '@civ-clone/base-unit-trait-fortifies/Fortifies';
 import InteractionRegistry from '@civ-clone/core-diplomacy/InteractionRegistry';
@@ -737,8 +739,9 @@ describe('domainMoveCriteria', (): void => {
       soldier = ready(unit(Land, me, from)),
       ship = ready(unit(Naval, me, sea));
 
-    // isNeighbouringTile, hasMovesLeft, land + its 3, zone of control, no foreign city, no foreign unit.
-    expect(leafCalls(() => all(criteria, soldier, to))).equal(9);
+    // isNeighbouringTile, hasMovesLeft, land + its 3, zone of control, no foreign city, no foreign unit, and then
+    //  `CanEnter`, which the rule it was lifted from didn't have.
+    expect(leafCalls(() => all(criteria, soldier, to))).equal(10);
     // ...land (fails), naval, from water, to water (fails), to own city (fails), air (fails): no further.
     expect(leafCalls(() => all(criteria, ship, to))).equal(8);
   });
@@ -959,5 +962,76 @@ describe('treatyGate', (): void => {
     action.process(mover, there, there);
 
     expect(blockedWith[1]).eql([mover, there, there]);
+  });
+});
+
+describe('CanEnter', (): void => {
+  // Keeps every unit off `wonder`, asked of the ruleset's own registry.
+  const keepOff = (wonder: Tile): RuleRegistry => {
+    const ruleRegistry = new RuleRegistry();
+
+    ruleRegistry.register(
+      new CanEnter(
+        new Criterion((unit: Unit, to: Tile): boolean => to === wonder),
+        new Effect((): boolean => false)
+      )
+    );
+
+    return ruleRegistry;
+  };
+
+  it('should keep a move off a square a `CanEnter` rule refuses, last, and let the unit leave it', (): void => {
+    const deps = setUp(),
+      me = player('me'),
+      from = tile('from'),
+      wonder = tile('wonder'),
+      other = tile('other'),
+      ruleRegistry = keepOff(wonder),
+      criteria = domainMoveCriteria(
+        { ...deps, ruleRegistry },
+        new Criterion(() => true)
+      ),
+      soldier = ready(deps.unit(Land, me, from)),
+      plane = ready(deps.unit(Air, me, from)),
+      stranded = ready(deps.unit(Land, me, wonder));
+
+    neighbours(from, wonder, other);
+
+    expect(firstFailing(criteria, soldier, wonder)).equal(criteria.length - 1);
+    expect(all(criteria, plane, wonder)).false;
+    expect(all(criteria, soldier, other)).true;
+    expect(all(criteria, stranded, from)).true;
+  });
+
+  it('should keep a city on a square a `CanEnter` rule refuses from being taken', (): void => {
+    const deps = setUp(),
+      me = player('me'),
+      them = player('them'),
+      from = tile('from'),
+      wonder = tile('wonder'),
+      criteria = captureCityCriteria({
+        ...deps,
+        ruleRegistry: keepOff(wonder),
+      }),
+      soldier = ready(deps.unit(Land, me, from));
+
+    neighbours(from, wonder);
+    deps.city(them, wonder);
+
+    expect(firstFailing(criteria, soldier, wonder)).equal(criteria.length - 1);
+  });
+
+  it('should ask the shared registry when none is given', (): void => {
+    const deps = setUp(),
+      me = player('me'),
+      from = tile('from'),
+      to = tile('to'),
+      soldier = ready(deps.unit(Land, me, from));
+
+    neighbours(from, to);
+
+    expect(
+      all(domainMoveCriteria(deps, new Criterion(() => true)), soldier, to)
+    ).true;
   });
 });

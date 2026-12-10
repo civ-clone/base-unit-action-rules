@@ -38,7 +38,11 @@ numbers, and builds their criteria and effects from these:
 
 - `lib/criteria/*`: criteria for a ruleset's movement, combat, diplomatic, trade, terrain, transport and order actions,
   each factory called once per set of rules with the registries it needs. Each returns the same leaf criteria, in the
-  same order, as the rules they were lifted from (civ1-unit), so an action's criteria are checked exactly as before.
+  same order, as the rules they were lifted from (civ1-unit), so an action's criteria are checked exactly as before,
+  except that each list for an action that puts the unit on `to` (a move, taking a city, boarding or leaving a
+  transport) ends with core-unit's `canEnterCriterion`: an add-on's `CanEnter` rules can keep a unit off a square. Those
+  factories take an optional `ruleRegistry` to ask, the shared instance if it isn't given. A ruleset's own entering
+  action (a landing, a drop from the air) should list `canEnterCriterion` too.
   Predicates and criteria the ruleset passes in become their own criteria as they are, with no defaults added, except
   the diplomatic and trade ones (`canStealFrom`, `isCapital`, `qualifies`), which are asked inside the one criterion
   they replace a part of.

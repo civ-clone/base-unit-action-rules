@@ -10,12 +10,14 @@ import Dependencies from '../Dependencies';
 import Or from '@civ-clone/core-rule/Criteria/Or';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
+import { canEnterCriterion } from '@civ-clone/core-unit/Rules/CanEnter';
 import { isA } from '@civ-clone/core-unit/traits';
 
 /**
  * The criteria for an ordinary move onto `to`, in order: a neighbouring tile, moves left, the unit's domain allows it,
- * the ruleset's `zoneOfControl` criterion (see base-zone-of-control), no foreign city on `to`, and no foreign unit on
- * `to`. By domain:
+ * the ruleset's `zoneOfControl` criterion (see base-zone-of-control), no foreign city on `to`, no foreign unit on `to`,
+ * and every `CanEnter` rule (core-unit) letting the unit onto `to`, asked of `ruleRegistry` (the shared instance if it
+ * isn't given). By domain:
  * - `Land`: from land to land, where every unit on `to` is the unit's player's own;
  * - `Naval`: from water or one of the player's own cities, to water or one of the player's own cities;
  * - `Air`: anywhere.
@@ -23,8 +25,10 @@ import { isA } from '@civ-clone/core-unit/traits';
 export const domainMoveCriteria = (
   {
     cityRegistry,
+    ruleRegistry,
     unitRegistry,
-  }: Pick<Dependencies, 'cityRegistry' | 'unitRegistry'>,
+  }: Pick<Dependencies, 'cityRegistry' | 'unitRegistry'> &
+    Partial<Pick<Dependencies, 'ruleRegistry'>>,
   zoneOfControl: Criterion
 ): Criterion[] => [
   isNeighbouringTile,
@@ -88,6 +92,7 @@ export const domainMoveCriteria = (
         .getByTile(to)
         .some((tileUnit) => tileUnit.player() !== unit.player())
   ),
+  canEnterCriterion(ruleRegistry),
 ];
 
 export default domainMoveCriteria;

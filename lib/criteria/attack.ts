@@ -14,6 +14,7 @@ import Or from '@civ-clone/core-rule/Criteria/Or';
 import Submerged from '@civ-clone/base-unit-trait-submerged/Submerged';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
+import { canEnterCriterion } from '@civ-clone/core-unit/Rules/CanEnter';
 import { isA } from '@civ-clone/core-unit/traits';
 
 // A unit with no attack can't attack (civ-clone/web-renderer#642).
@@ -103,12 +104,15 @@ export const attackCriteria = (
 
 /**
  * The criteria for taking an empty foreign city on `to`, in order: a neighbouring tile, moves left, a `Land` unit, not a
- * `NonCombatant`, a city on `to`, no units on `to`, and the city's owner isn't the unit's.
+ * `NonCombatant`, a city on `to`, no units on `to`, the city's owner isn't the unit's, and every `CanEnter` rule
+ * (core-unit) letting the unit onto `to`, asked of `ruleRegistry` (the shared instance if it isn't given).
  */
 export const captureCityCriteria = ({
   cityRegistry,
+  ruleRegistry,
   unitRegistry,
-}: Pick<Dependencies, 'cityRegistry' | 'unitRegistry'>): Criterion[] => [
+}: Pick<Dependencies, 'cityRegistry' | 'unitRegistry'> &
+  Partial<Pick<Dependencies, 'ruleRegistry'>>): Criterion[] => [
   isNeighbouringTile,
   hasMovesLeft,
   isLandUnit,
@@ -124,6 +128,7 @@ export const captureCityCriteria = ({
     (unit: Unit, to: Tile): boolean =>
       cityRegistry.getByTile(to)!.player() !== unit.player()
   ),
+  canEnterCriterion(ruleRegistry),
 ];
 
 export default attackCriteria;
