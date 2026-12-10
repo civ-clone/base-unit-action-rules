@@ -6,10 +6,9 @@ export interface TransportCriteria {
   unloadCriteria: Criterion[];
 }
 export declare const transport: ({
+  ruleRegistry,
   transportRegistry,
   unitRegistry,
-}: Pick<
-  Dependencies,
-  'transportRegistry' | 'unitRegistry'
->) => TransportCriteria;
+}: Pick<Dependencies, 'transportRegistry' | 'unitRegistry'> &
+  Partial<Pick<Dependencies, 'ruleRegistry'>>) => TransportCriteria;
 export default transport;

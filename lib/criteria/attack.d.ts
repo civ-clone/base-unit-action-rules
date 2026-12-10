@@ -22,10 +22,13 @@ export declare const attackCriteria: (
 ) => Criterion[];
 /**
  * The criteria for taking an empty foreign city on `to`, in order: a neighbouring tile, moves left, a `Land` unit, not a
- * `NonCombatant`, a city on `to`, no units on `to`, and the city's owner isn't the unit's.
+ * `NonCombatant`, a city on `to`, no units on `to`, the city's owner isn't the unit's, and every `CanEnter` rule
+ * (core-unit) letting the unit onto `to`, asked of `ruleRegistry` (the shared instance if it isn't given).
  */
 export declare const captureCityCriteria: ({
   cityRegistry,
+  ruleRegistry,
   unitRegistry,
-}: Pick<Dependencies, 'cityRegistry' | 'unitRegistry'>) => Criterion[];
+}: Pick<Dependencies, 'cityRegistry' | 'unitRegistry'> &
+  Partial<Pick<Dependencies, 'ruleRegistry'>>) => Criterion[];
 export default attackCriteria;

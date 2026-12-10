@@ -15,6 +15,7 @@ import {
   isCurrentTile,
   isNeighbouringTile,
 } from '@civ-clone/core-unit/Rules/Action';
+import CanEnter from '@civ-clone/core-unit/Rules/CanEnter';
 import Available from '@civ-clone/core-tile-improvement/Rules/Available';
 import CanJoinCity from '@civ-clone/base-unit-action-join-city/Rules/CanJoinCity';
 import City from '@civ-clone/core-city/City';
@@ -447,7 +448,7 @@ describe('transport', (): void => {
       { embarkCriteria } = transport(deps),
       soldier = unit(Land, me, shore);
 
-    expect(embarkCriteria).length(6);
+    expect(embarkCriteria).length(7);
     expect(embarkCriteria[0]).equal(isNeighbouringTile);
     expect(embarkCriteria[1]).equal(hasMovesLeft);
 
@@ -493,7 +494,7 @@ describe('transport', (): void => {
       { disembarkCriteria } = transport(deps),
       soldier = unit(Land, me, sea);
 
-    expect(disembarkCriteria).length(5);
+    expect(disembarkCriteria).length(6);
     expect(disembarkCriteria[0]).equal(isNeighbouringTile);
 
     // Not aboard: the one question asked is `hasUnit`, never `getByUnit` (which throws to say no).
@@ -540,6 +541,32 @@ describe('transport', (): void => {
     expect(disembarkCriteria[4].validate(soldier, shore)).true;
     expect(disembarkCriteria[4].validate(soldier, shore, sea)).true;
     expect(disembarkCriteria[4].validate(soldier, shore, shore)).false;
+  });
+
+  it('should keep a unit from boarding or leaving onto a square a `CanEnter` rule refuses', (): void => {
+    const { me, shore, sea, unit, board, ...deps } = scene(),
+      ruleRegistry = new RuleRegistry();
+
+    ruleRegistry.register(
+      new CanEnter(
+        new Criterion(
+          (unit: Unit, to: Tile): boolean => to === sea || to === shore
+        ),
+        new Effect((): boolean => false)
+      )
+    );
+
+    const { embarkCriteria, disembarkCriteria } = transport({
+        ...deps,
+        ruleRegistry,
+      }),
+      ship = unit(NavalTransport, me, sea),
+      passenger = unit(Land, me, sea);
+
+    board(passenger, ship);
+
+    expect(firstFailing(embarkCriteria, unit(Land, me, shore), sea)).equal(6);
+    expect(firstFailing(disembarkCriteria, passenger, shore)).equal(5);
   });
 
   it('should unload a transport with cargo beside land, asking for cargo only of a transport', (): void => {

@@ -14,6 +14,7 @@ import Or from '@civ-clone/core-rule/Criteria/Or';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import { Water } from '@civ-clone/core-terrain/Types';
+import { canEnterCriterion } from '@civ-clone/core-unit/Rules/CanEnter';
 import { isA } from '@civ-clone/core-unit/traits';
 import { isLandUnit } from './domain';
 
@@ -27,14 +28,15 @@ export interface TransportCriteria {
   unloadCriteria: Criterion[];
 }
 
-// The criteria for boarding and leaving a transport, each list in the order its rule checks them.
+// The criteria for boarding and leaving a transport, each list in the order its rule checks them. Boarding and leaving
+//  each end with every `CanEnter` rule (core-unit) letting the unit onto `to`, asked of `ruleRegistry` (the shared
+//  instance if it isn't given). Unloading leaves the cargo where the transport is, so doesn't ask.
 export const transport = ({
+  ruleRegistry,
   transportRegistry,
   unitRegistry,
-}: Pick<
-  Dependencies,
-  'transportRegistry' | 'unitRegistry'
->): TransportCriteria => ({
+}: Pick<Dependencies, 'transportRegistry' | 'unitRegistry'> &
+  Partial<Pick<Dependencies, 'ruleRegistry'>>): TransportCriteria => ({
   embarkCriteria: [
     isNeighbouringTile,
     hasMovesLeft,
@@ -57,6 +59,7 @@ export const transport = ({
             (tileUnit as NavalTransport).canStow(unit)
         )
     ),
+    canEnterCriterion(ruleRegistry),
   ],
   disembarkCriteria: [
     isNeighbouringTile,
@@ -73,6 +76,7 @@ export const transport = ({
       (unit: Unit, to: Tile, from: Tile = unit.tile()): boolean =>
         transportRegistry.getByUnit(unit).transport().tile() === from
     ),
+    canEnterCriterion(ruleRegistry),
   ],
   unloadCriteria: [
     hasMovesLeft,
