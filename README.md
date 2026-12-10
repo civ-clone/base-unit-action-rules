@@ -42,7 +42,7 @@ numbers, and builds their criteria and effects from these:
   except that each list for an action that puts the unit on `to` (a move, taking a city, boarding or leaving a
   transport) ends with core-unit's `canEnterCriterion`: an add-on's `CanEnter` rules can keep a unit off a square. Those
   factories take an optional `ruleRegistry` to ask, the shared instance if it isn't given. A ruleset's own entering
-  action (a landing, a drop from the air) should list `canEnterCriterion` too.
+  action (a landing, a drop from the air, an airlift) should list `canEnterCriterion` too.
   Predicates and criteria the ruleset passes in become their own criteria as they are, with no defaults added, except
   the diplomatic and trade ones (`canStealFrom`, `isCapital`, `qualifies`), which are asked inside the one criterion
   they replace a part of.

@@ -544,7 +544,7 @@ describe('transport', (): void => {
   });
 
   it('should keep a unit from boarding or leaving onto a square a `CanEnter` rule refuses', (): void => {
-    const { me, shore, sea, inland, unit, board, ...deps } = scene(),
+    const { me, shore, sea, unit, board, ...deps } = scene(),
       ruleRegistry = new RuleRegistry();
 
     ruleRegistry.register(
@@ -560,7 +560,6 @@ describe('transport', (): void => {
         ...deps,
         ruleRegistry,
       }),
-      soldier = unit(Land, me, inland),
       ship = unit(NavalTransport, me, sea),
       passenger = unit(Land, me, sea);
 
@@ -568,7 +567,6 @@ describe('transport', (): void => {
 
     expect(firstFailing(embarkCriteria, unit(Land, me, shore), sea)).equal(6);
     expect(firstFailing(disembarkCriteria, passenger, shore)).equal(5);
-    expect(soldier).not.undefined;
   });
 
   it('should unload a transport with cargo beside land, asking for cargo only of a transport', (): void => {

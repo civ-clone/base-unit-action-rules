@@ -27,7 +27,9 @@ import { Peace } from '@civ-clone/library-diplomacy/Declarations';
 import Alliance from '@civ-clone/base-diplomacy-declaration-alliance/Alliance';
 import Ceasefire from '@civ-clone/base-diplomacy-declaration-ceasefire/Ceasefire';
 import Player from '@civ-clone/core-player/Player';
-import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
+import RuleRegistry, {
+  instance as sharedRuleRegistry,
+} from '@civ-clone/core-rule/RuleRegistry';
 import Submerged from '@civ-clone/base-unit-trait-submerged/Submerged';
 import Terraforms from '@civ-clone/base-unit-trait-terraforms/Terraforms';
 import Tile from '@civ-clone/core-world/Tile';
@@ -1026,12 +1028,20 @@ describe('CanEnter', (): void => {
       me = player('me'),
       from = tile('from'),
       to = tile('to'),
-      soldier = ready(deps.unit(Land, me, from));
+      soldier = ready(deps.unit(Land, me, from)),
+      criteria = domainMoveCriteria(deps, new Criterion(() => true)),
+      rule = new CanEnter(new Effect((): boolean => false));
 
     neighbours(from, to);
 
-    expect(
-      all(domainMoveCriteria(deps, new Criterion(() => true)), soldier, to)
-    ).true;
+    expect(all(criteria, soldier, to)).true;
+
+    sharedRuleRegistry.register(rule);
+
+    try {
+      expect(all(criteria, soldier, to)).false;
+    } finally {
+      sharedRuleRegistry.unregister(rule);
+    }
   });
 });
