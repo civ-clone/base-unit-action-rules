@@ -767,7 +767,8 @@ describe('partnerCriteria', (): void => {
       } = partnerCriteria(deps, (...args: any[]): Player | null => {
         asked.push(args);
 
-        return partner;
+        // The partner's land is everywhere but `from`.
+        return args[1] === from ? null : partner;
       }),
       soldier = unit(Land, me, from),
       boat = unit(Land, me, sea);
@@ -776,7 +777,10 @@ describe('partnerCriteria', (): void => {
     expect(movePartner(soldier, to, sea)).null;
     expect(movePartner(boat, to)).null;
     expect(movePartner(soldier, sea)).null;
-    expect(asked).eql([[soldier, to]]);
+    expect(asked).eql([
+      [soldier, to],
+      [soldier, from],
+    ]);
     expect(onPartnersLand.validate(soldier, to)).true;
     expect(offPartnersLand.validate(soldier, to)).false;
     expect(onPartnersLand.validate(soldier, to, sea)).false;
@@ -788,6 +792,35 @@ describe('partnerCriteria', (): void => {
     // Pillaging asks whose land it is, whoever is there.
     expect(pillagingPartnersLand.validate(soldier, to)).true;
     expect(notPillagingPartnersLand.validate(soldier, to)).false;
+  });
+
+  it("should let a unit already on a partner's land move about it, and leave it", (): void => {
+    const { unit, ...deps } = setUp(),
+      me = player('me'),
+      partner = player('partner'),
+      other = player('other'),
+      inside = tile('inside'),
+      further = tile('further'),
+      elsewhere = tile('elsewhere'),
+      outside = tile('outside'),
+      { movePartner, onPartnersLand } = partnerCriteria(
+        deps,
+        (unit: Unit, at: Tile): Player | null =>
+          at === inside || at === further
+            ? partner
+            : at === elsewhere
+            ? other
+            : null
+      ),
+      soldier = unit(Land, me, inside);
+
+    expect(movePartner(soldier, further)).null;
+    expect(onPartnersLand.validate(soldier, further)).false;
+    expect(movePartner(soldier, outside)).null;
+    // Onto another partner's land, from this one's, still trespasses.
+    expect(movePartner(soldier, elsewhere)).equal(other);
+    // And onto this one's from outside it.
+    expect(movePartner(soldier, further, outside)).equal(partner);
   });
 
   it('should find nobody where `partnerOf` finds nobody', (): void => {

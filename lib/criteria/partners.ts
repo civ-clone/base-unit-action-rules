@@ -8,8 +8,8 @@ import Unit from '@civ-clone/core-unit/Unit';
 export type PartnerOf = (unit: Unit, tile: Tile) => Player | null;
 
 export interface PartnerCriteria {
-  // The treaty partner a move onto `to` would trespass on: only a move from land onto land, and only while none of the
-  //  unit's player's own units are on `to` already.
+  // The treaty partner a move onto `to` would trespass on: only a move from land onto land, from somewhere that isn't
+  //  that partner's land already, and only while none of the unit's player's own units are on `to` already.
   movePartner: (unit: Unit, to: Tile, from?: Tile) => Player | null;
   // A move onto `to` trespasses on a treaty partner's land. Cheap, and most tiles fail it: list it first.
   onPartnersLand: Criterion;
@@ -36,7 +36,10 @@ export const partnerCriteria = (
 
     const partner = partnerOf(unit, to);
 
+    // A unit already on the partner's land (there when peace was made, or a border grew over it) can move about it, and
+    //  so leave it, without trespassing.
     return partner !== null &&
+      partnerOf(unit, from) !== partner &&
       !unitRegistry
         .getByTile(to)
         .some((tileUnit: Unit): boolean => tileUnit.player() === unit.player())
