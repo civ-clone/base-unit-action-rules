@@ -1,4 +1,5 @@
 import { hasMovesLeft, isCurrentTile } from '@civ-clone/core-unit/Rules/Action';
+import CanFoundCity from '@civ-clone/core-city/Rules/CanFoundCity';
 import City from '@civ-clone/core-city/City';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Dependencies from '../Dependencies';
@@ -26,7 +27,7 @@ export interface OrderCriteria {
   disbandCriteria: Criterion[];
   // Any unit.
   noOrdersCriteria: Criterion[];
-  // A unit that `FoundsCities`, with moves left, on land with no city.
+  // A unit that `FoundsCities`, with moves left, on land with no city, where every `CanFoundCity` rule allows it.
   foundCityCriteria: Criterion[];
   // A unit that `FoundsCities`, with moves left, in a city it can join (`joinableCity`).
   joinCityCriteria: Criterion[];
@@ -87,6 +88,12 @@ export const orders = ({
     new Criterion(
       (unit: Unit, to: Tile, from: Tile = unit.tile()): boolean =>
         !tileHasCity(from, cityRegistry)
+    ),
+    // Asked each time, so a rule an add-on registers later still counts.
+    new Criterion((unit: Unit, to: Tile, from: Tile = unit.tile()): boolean =>
+      ruleRegistry
+        .process(CanFoundCity, from, unit.player())
+        .every((allowed: boolean): boolean => allowed)
     ),
   ],
   joinCityCriteria: [

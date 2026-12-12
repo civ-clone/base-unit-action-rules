@@ -17,6 +17,7 @@ import {
 } from '@civ-clone/core-unit/Rules/Action';
 import CanEnter from '@civ-clone/core-unit/Rules/CanEnter';
 import Available from '@civ-clone/core-tile-improvement/Rules/Available';
+import CanFoundCity from '@civ-clone/core-city/Rules/CanFoundCity';
 import CanJoinCity from '@civ-clone/base-unit-action-join-city/Rules/CanJoinCity';
 import City from '@civ-clone/core-city/City';
 import CityRegistry from '@civ-clone/core-city/CityRegistry';
@@ -682,16 +683,16 @@ describe('orders', (): void => {
     ).equal(-1);
   });
 
-  it('should found a city on land with no city', (): void => {
-    const { unit, city, ...deps } = setUp(),
-      { foundCityCriteria } = orders(deps),
+  it('should found a city on land with no city, where every `CanFoundCity` rule allows it', (): void => {
+    const { unit, city, ruleRegistry, ...deps } = setUp(),
+      { foundCityCriteria } = orders({ ruleRegistry, ...deps }),
       me = player('me'),
       here = tile('here'),
       there = tile('there'),
       sea = tile('sea', Sea),
       founder = (on: Tile) => unit(Land, me, on, { traits: [FoundsCities] });
 
-    expect(foundCityCriteria).length(5);
+    expect(foundCityCriteria).length(6);
     expect(foundCityCriteria[0]).equal(hasMovesLeft);
     expect(foundCityCriteria[1]).equal(isCurrentTile);
     expect(firstFailing(foundCityCriteria, unit(Land, me, here), here)).equal(
@@ -706,6 +707,27 @@ describe('orders', (): void => {
     // `from`, when given, rather than the unit's tile.
     expect(foundCityCriteria[4].validate(founder(here), there, there)).false;
     expect(foundCityCriteria[3].validate(founder(sea), here, here)).true;
+
+    // Every `CanFoundCity` rule is asked, for the tile and the unit's player, when the order is checked.
+    const refused = tile('refused');
+
+    ruleRegistry.register(
+      new CanFoundCity(
+        new Effect(
+          (on: Tile, by: Player): boolean => !(on === refused && by === me)
+        )
+      )
+    );
+
+    expect(firstFailing(foundCityCriteria, founder(refused), refused)).equal(5);
+    expect(firstFailing(foundCityCriteria, founder(here), here)).equal(-1);
+    expect(
+      foundCityCriteria[5].validate(
+        unit(Land, player('them'), refused, { traits: [FoundsCities] }),
+        refused,
+        refused
+      )
+    ).true;
   });
 
   it('should join one of its own cities that every `CanJoinCity` rule allows', (): void => {
