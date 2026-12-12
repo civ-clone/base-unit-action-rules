@@ -33,6 +33,7 @@ import RuleRegistry, {
 import Submerged from '@civ-clone/base-unit-trait-submerged/Submerged';
 import Terraforms from '@civ-clone/base-unit-trait-terraforms/Terraforms';
 import Tile from '@civ-clone/core-world/Tile';
+import { TileOwnerRegistry } from '@civ-clone/core-territory/TileOwner';
 import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
 import TileImprovementRegistry from '@civ-clone/core-tile-improvement/TileImprovementRegistry';
 import Unit from '@civ-clone/core-unit/Unit';
@@ -788,6 +789,45 @@ describe('partnerCriteria', (): void => {
     // Pillaging asks whose land it is, whoever is there.
     expect(pillagingPartnersLand.validate(soldier, to)).true;
     expect(notPillagingPartnersLand.validate(soldier, to)).false;
+  });
+
+  it('should let a unit on territory a partner holds move about it, and leave it (civ-clone/web-renderer#1972)', (): void => {
+    const { unit, ...deps } = setUp(),
+      me = player('me'),
+      partner = player('partner'),
+      other = player('other'),
+      inside = tile('inside'),
+      further = tile('further'),
+      elsewhere = tile('elsewhere'),
+      outside = tile('outside'),
+      worked = tile('worked'),
+      owners = new TileOwnerRegistry(),
+      { movePartner, onPartnersLand } = partnerCriteria(
+        deps,
+        (unit: Unit, at: Tile): Player | null =>
+          at === inside || at === further || at === worked
+            ? partner
+            : at === elsewhere
+            ? other
+            : null
+      ),
+      soldier = unit(Land, me, inside),
+      ofPartner = { player: () => partner } as any;
+
+    // Without borders (nobody holds `inside`): a move between two squares of the partner's land trespasses, as before.
+    expect(movePartner(soldier, further)).equal(partner);
+
+    owners.claim(inside, ofPartner);
+    owners.claim(further, ofPartner);
+
+    expect(movePartner(soldier, further)).null;
+    expect(onPartnersLand.validate(soldier, further)).false;
+    expect(movePartner(soldier, outside)).null;
+    // Onto another partner's land, from this one's, still trespasses.
+    expect(movePartner(soldier, elsewhere)).equal(other);
+    // And onto this one's from somewhere it doesn't hold, worked land included.
+    expect(movePartner(soldier, further, outside)).equal(partner);
+    expect(movePartner(soldier, further, worked)).equal(partner);
   });
 
   it('should find nobody where `partnerOf` finds nobody', (): void => {
