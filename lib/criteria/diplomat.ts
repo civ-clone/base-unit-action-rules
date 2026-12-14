@@ -7,7 +7,8 @@ import Criterion from '@civ-clone/core-rule/Criterion';
 import Dependencies from '../Dependencies';
 import DiplomaticMissions from '@civ-clone/base-unit-trait-diplomatic-missions/DiplomaticMissions';
 import Tile from '@civ-clone/core-world/Tile';
-import hasEmbassy from '@civ-clone/base-diplomacy/lib/embassy';
+import HasEmbassy from '@civ-clone/base-diplomacy/Rules/HasEmbassy';
+import { hasOwnEmbassy } from '@civ-clone/base-diplomacy/lib/embassy';
 import Unit from '@civ-clone/core-unit/Unit';
 
 export interface Diplomat {
@@ -64,22 +65,30 @@ export const canSteal = (
     canStealFrom(unit, cityRegistry.getByTile(to)!)
   );
 
-// The unit's player has no embassy with the owner of the city on `to` yet (base-diplomacy's `hasEmbassy`: an
-//  `Embassy`, or with `ruleRegistry` given, a `HasEmbassy` rule answering yes). List it after `diplomatCriteria`.
+// The unit's player has no embassy of its own with the owner of the city on `to` yet (base-diplomacy's
+//  `hasOwnEmbassy`: an `Embassy`), nor, with `ruleRegistry` given, one a `HasEmbassy` rule answers yes to. One a wonder
+//  gives for a while (a `TemporaryEmbassy`) doesn't count: an embassy of its own outlasts it
+//  (civ-clone/web-renderer#2050). List it after `diplomatCriteria`.
 export const hasNoEmbassy = ({
   cityRegistry,
   interactionRegistry,
   ruleRegistry,
 }: Pick<Dependencies, 'cityRegistry' | 'interactionRegistry'> &
   Partial<Pick<Dependencies, 'ruleRegistry'>>): Criterion =>
-  new Criterion(
-    (unit: Unit, to: Tile): boolean =>
-      !hasEmbassy(
-        { interactionRegistry, ruleRegistry },
-        unit.player(),
-        cityRegistry.getByTile(to)!.player()
+  new Criterion((unit: Unit, to: Tile): boolean => {
+    const player = unit.player(),
+      other = cityRegistry.getByTile(to)!.player();
+
+    return (
+      !hasOwnEmbassy({ interactionRegistry }, player, other) &&
+      !(
+        ruleRegistry !== undefined &&
+        ruleRegistry
+          .process(HasEmbassy, player, other)
+          .some((answer: boolean): boolean => answer)
       )
-  );
+    );
+  });
 
 // Whether `city` is its player's capital: the ruleset's own test.
 export type IsCapital = (city: City) => boolean;

@@ -63,7 +63,7 @@ numbers, and builds their criteria and effects from these:
     builds the overruled form of a treaty-breaking action, with its id from the ruleset's `id(name)`.
   - `diplomat`: `diplomat(deps)` gives `diplomatCity` (the foreign city on `to` a unit with `DiplomaticMissions` could
     act on, not from the sea) and `diplomatCriteria`, which every action on that city shares. To list after them:
-    `canSteal(deps, canStealFrom)`, `hasNoEmbassy(deps)` (no `Embassy` held with the city's owner yet) and
+    `canSteal(deps, canStealFrom)`, `hasNoEmbassy(deps)` (no `Embassy` of its own held with the city's owner yet; a `TemporaryEmbassy` doesn't count) and
     `canIncite(deps, isCapital)`. `bribeUnitCriteria(deps)`: a lone foreign unit outside a city. None has a peace check,
     so a ruleset adds its own (`peaceCriteria`, `treatyGate`).
   - `tradeRoute`: `tradeRoute(deps, { qualifies })` gives `canEstablishTradeRoute` and `tradeRouteCriteria`, for a unit
