@@ -12,6 +12,7 @@ import Effect from '@civ-clone/core-rule/Effect';
 import HasEmbassy from '@civ-clone/base-diplomacy/Rules/HasEmbassy';
 import DiplomaticMissions from '@civ-clone/base-unit-trait-diplomatic-missions/DiplomaticMissions';
 import Embassy from '@civ-clone/base-unit-action-establish-embassy/Embassy';
+import TemporaryEmbassy from '@civ-clone/base-diplomacy/TemporaryEmbassy';
 import Interaction from '@civ-clone/core-diplomacy/Interaction';
 import InteractionRegistry from '@civ-clone/core-diplomacy/InteractionRegistry';
 import Player from '@civ-clone/core-player/Player';
@@ -100,15 +101,19 @@ const setUp = () => {
 
       return city;
     },
-    // An interaction between `holder` and `host`: an `Embassy` held by `holder`, or some other kind.
+    // An interaction between `holder` and `host`: an `Embassy` held by `holder`, or some other kind (`false` for a
+    //  plain `Interaction`).
     interaction = (
       holder: Player,
       host: Player,
-      isEmbassy: boolean = true
+      kind: boolean | typeof Interaction = true
     ): void => {
       interactions.push(
         Object.assign(
-          Object.create((isEmbassy ? Embassy : Interaction).prototype),
+          Object.create(
+            (kind === true ? Embassy : kind === false ? Interaction : kind)
+              .prototype
+          ),
           {
             between: [holder, host],
             holder: (): Player => holder,
@@ -278,6 +283,16 @@ describe('diplomat', (): void => {
 
     expect(hasNoEmbassy(deps).validate(envoy, to)).true;
     expect(hasNoEmbassy({ ...deps, ruleRegistry }).validate(envoy, to)).false;
+  });
+
+  it('should not count a `TemporaryEmbassy`, which an embassy of its own outlasts (civ-clone/web-renderer#2050)', (): void => {
+    const { city, interaction, me, them, from, to, unit, ...deps } = scene(),
+      envoy = unit(me, from, { traits: [DiplomaticMissions] });
+
+    city(them, to);
+    interaction(me, them, TemporaryEmbassy);
+
+    expect(hasNoEmbassy(deps).validate(envoy, to)).true;
   });
 
   it('should refuse to incite a capital, as `isCapital` says', (): void => {
