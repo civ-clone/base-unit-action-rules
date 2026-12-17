@@ -830,6 +830,29 @@ describe('partnerCriteria', (): void => {
     expect(movePartner(soldier, further, worked)).equal(partner);
   });
 
+  it('should find whoever holds a tile stepped onto from sea, or off a ship, and nobody at sea without borders', (): void => {
+    const { unit, ...deps } = setUp(),
+      partner = player('partner'),
+      sea = tile('sea', false),
+      to = tile('to', false),
+      coast = tile('coast'),
+      owners = new TileOwnerRegistry(),
+      { movePartner } = partnerCriteria(deps, (): Player => partner),
+      ship = unit(Land, player('me'), sea),
+      ofPartner = { player: () => partner } as any;
+
+    expect(movePartner(ship, to)).null;
+    expect(movePartner(ship, coast)).null;
+
+    owners.claim(to, ofPartner);
+    owners.claim(coast, ofPartner);
+
+    expect(movePartner(ship, to)).equal(partner);
+    expect(movePartner(ship, coast)).equal(partner);
+    // From sea the partner holds, it can go on, and out.
+    expect(movePartner(ship, coast, to)).null;
+  });
+
   it('should find nobody where `partnerOf` finds nobody', (): void => {
     const { unit, ...deps } = setUp(),
       from = tile('from'),
