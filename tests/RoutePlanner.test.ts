@@ -108,6 +108,11 @@ describe('RoutePlanner', (): void => {
     const { engine } = setUp();
 
     expect(routingEvents).to.have.length(8);
+    // A city's owner decides who may pass, however it changes hands.
+    expect(routingEvents).to.include.members([
+      'city:captured',
+      'city:transferred',
+    ]);
     expect(engine.registered).to.deep.equal(
       Object.fromEntries(routingEvents.map((event) => [event, 1]))
     );
