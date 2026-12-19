@@ -37,6 +37,7 @@ export const routingEvents: string[] = [
   'city:captured',
   'city:created',
   'city:destroyed',
+  'city:transferred',
   'unit:created',
   'unit:destroyed',
   'unit:moved',

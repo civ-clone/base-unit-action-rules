@@ -107,7 +107,7 @@ describe('RoutePlanner', (): void => {
   it('should listen once to each routing event', (): void => {
     const { engine } = setUp();
 
-    expect(routingEvents).to.have.length(7);
+    expect(routingEvents).to.have.length(8);
     expect(engine.registered).to.deep.equal(
       Object.fromEntries(routingEvents.map((event) => [event, 1]))
     );
