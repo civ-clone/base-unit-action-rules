@@ -1,6 +1,12 @@
 import { hasMovesLeft, isCurrentTile } from '@civ-clone/core-unit/Rules/Action';
 import Available from '@civ-clone/core-tile-improvement/Rules/Available';
 import { canImproveCriterion } from '../CanImprove';
+
+/**
+ * The veto rule terrain jobs ask (`CanImprove`), from here too, so a plugin can find it where a game's sets have it
+ *  without importing a module older releases haven't got: `import * as worker from '…/lib/criteria/worker'`.
+ */
+export { CanImprove } from '../CanImprove';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Dependencies from '../Dependencies';
 import Terraforms from '@civ-clone/base-unit-trait-terraforms/Terraforms';

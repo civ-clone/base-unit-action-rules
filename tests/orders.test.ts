@@ -15,6 +15,7 @@ import {
   isCurrentTile,
   isNeighbouringTile,
 } from '@civ-clone/core-unit/Rules/Action';
+import * as workerCriteria from '../lib/criteria/worker';
 import CanImprove, { canImprove, canImproveCriterion } from '../lib/CanImprove';
 import CanEnter from '@civ-clone/core-unit/Rules/CanEnter';
 import Available from '@civ-clone/core-tile-improvement/Rules/Available';
@@ -290,6 +291,12 @@ describe('terrainJob', (): void => {
     );
 
     expect(firstFailing(criteria, worker, here)).equal(-1);
+  });
+
+  it('should give `CanImprove` from the worker criteria too, for plugins finding it where it is', (): void => {
+    expect(
+      (workerCriteria as { CanImprove?: typeof CanImprove }).CanImprove
+    ).to.equal(CanImprove);
   });
 
   it('should allow what an `Available` rule allows with no `CanImprove` rule', (): void => {

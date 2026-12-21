@@ -1,3 +1,8 @@
+/**
+ * The veto rule terrain jobs ask (`CanImprove`), from here too, so a plugin can find it where a game's sets have it
+ *  without importing a module older releases haven't got: `import * as worker from '…/lib/criteria/worker'`.
+ */
+export { CanImprove } from '../CanImprove';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Dependencies from '../Dependencies';
 import Terrain from '@civ-clone/core-terrain/Terrain';
