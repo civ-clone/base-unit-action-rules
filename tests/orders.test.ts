@@ -15,6 +15,7 @@ import {
   isCurrentTile,
   isNeighbouringTile,
 } from '@civ-clone/core-unit/Rules/Action';
+import CanImprove, { canImprove, canImproveCriterion } from '../lib/CanImprove';
 import CanEnter from '@civ-clone/core-unit/Rules/CanEnter';
 import Available from '@civ-clone/core-tile-improvement/Rules/Available';
 import CanFoundCity from '@civ-clone/core-city/Rules/CanFoundCity';
@@ -247,10 +248,10 @@ describe('terrainJob', (): void => {
     const criteria = terrainJob({ ruleRegistry }, Ditch, extra),
       worker = unit(Unit, me, here, { traits: [Terraforms] });
 
-    expect(criteria).length(5);
+    expect(criteria).length(6);
     expect(criteria[1]).equal(hasMovesLeft);
-    expect(criteria[3]).equal(isCurrentTile);
-    expect(criteria[4]).equal(extra);
+    expect(criteria[4]).equal(isCurrentTile);
+    expect(criteria[5]).equal(extra);
 
     expect(firstFailing(criteria, unit(Unit, me, here), here)).equal(0);
     expect(
@@ -261,11 +262,11 @@ describe('terrainJob', (): void => {
       )
     ).equal(1);
     // `Available` is asked about `from` (the unit's tile unless given), for the improvement and the unit's player.
-    expect(firstFailing(criteria, worker, there)).equal(3);
+    expect(firstFailing(criteria, worker, there)).equal(4);
     expect(asked).deep.equal([[here, Ditch, me]]);
-    expect(firstFailing(criteria, worker, here, there)).equal(3);
+    expect(firstFailing(criteria, worker, here, there)).equal(4);
     expect(asked[1]).deep.equal([there, Ditch, me]);
-    expect(firstFailing(criteria, worker, here)).equal(4);
+    expect(firstFailing(criteria, worker, here)).equal(5);
 
     expect(
       firstFailing(terrainJob({ ruleRegistry }, Rail), worker, here)
@@ -289,6 +290,112 @@ describe('terrainJob', (): void => {
     );
 
     expect(firstFailing(criteria, worker, here)).equal(-1);
+  });
+
+  it('should allow what an `Available` rule allows with no `CanImprove` rule', (): void => {
+    const { ruleRegistry, unit } = setUp(),
+      here = tile('here'),
+      worker = unit(Unit, player('me'), here, { traits: [Terraforms] });
+
+    ruleRegistry.register(new Available(new Criterion((): boolean => true)));
+
+    expect(canImprove(here, Ditch, worker.player(), ruleRegistry)).true;
+    expect(
+      firstFailing(terrainJob({ ruleRegistry }, Ditch), worker, here)
+    ).equal(-1);
+  });
+
+  it('should be vetoed by one `CanImprove` rule answering `false`, whatever allows it', (): void => {
+    const { ruleRegistry, unit } = setUp(),
+      here = tile('here'),
+      worker = unit(Unit, player('me'), here, { traits: [Terraforms] }),
+      criteria = terrainJob({ ruleRegistry }, Ditch);
+
+    ruleRegistry.register(
+      new Available(new Criterion((): boolean => true)),
+      new CanImprove(new Effect((): boolean => true)),
+      new CanImprove(
+        new Criterion(
+          (on: Tile, Improvement: typeof TileImprovement): boolean =>
+            Improvement === Ditch
+        ),
+        new Effect((): boolean => false)
+      )
+    );
+
+    expect(firstFailing(criteria, worker, here)).equal(3);
+    expect(canImprove(here, Ditch, worker.player(), ruleRegistry)).false;
+    // Its criteria don't match another improvement, so it says nothing of it.
+    expect(canImprove(here, Rail, worker.player(), ruleRegistry)).true;
+    expect(
+      firstFailing(terrainJob({ ruleRegistry }, Rail), worker, here)
+    ).equal(-1);
+  });
+
+  it('should ignore a `CanImprove` rule whose criteria do not match', (): void => {
+    const { ruleRegistry, unit } = setUp(),
+      here = tile('here'),
+      worker = unit(Unit, player('me'), here, { traits: [Terraforms] });
+
+    ruleRegistry.register(
+      new Available(new Criterion((): boolean => true)),
+      new CanImprove(
+        new Criterion((): boolean => false),
+        new Effect((): boolean => false)
+      )
+    );
+
+    expect(
+      firstFailing(terrainJob({ ruleRegistry }, Ditch), worker, here)
+    ).equal(-1);
+  });
+
+  it('should ask `CanImprove` rules registered after its criteria were made', (): void => {
+    const { ruleRegistry, unit } = setUp(),
+      here = tile('here'),
+      worker = unit(Unit, player('me'), here, { traits: [Terraforms] });
+
+    ruleRegistry.register(new Available(new Criterion((): boolean => true)));
+
+    const criteria = terrainJob({ ruleRegistry }, Ditch);
+
+    // Asked once first, so the registry's list of `CanImprove` rules is cached empty.
+    expect(firstFailing(criteria, worker, here)).equal(-1);
+
+    ruleRegistry.register(new CanImprove(new Effect((): boolean => false)));
+
+    expect(firstFailing(criteria, worker, here)).equal(3);
+  });
+
+  it("should ask `CanImprove` rules about `from` and the unit's player", (): void => {
+    const { ruleRegistry, unit } = setUp(),
+      me = player('me'),
+      here = tile('here'),
+      there = tile('there'),
+      asked: [Tile, Function, Player][] = [],
+      worker = unit(Unit, me, here, { traits: [Terraforms] });
+
+    ruleRegistry.register(
+      new Available(new Criterion((): boolean => true)),
+      new CanImprove(
+        new Effect(
+          (on: Tile, Improvement: typeof TileImprovement, owner: Player) => {
+            asked.push([on, Improvement, owner]);
+
+            return on !== there;
+          }
+        )
+      )
+    );
+
+    const criterion = canImproveCriterion(Ditch, ruleRegistry);
+
+    expect(criterion.validate(worker, there)).true;
+    expect(criterion.validate(worker, here, there)).false;
+    expect(asked).deep.equal([
+      [here, Ditch, me],
+      [there, Ditch, me],
+    ]);
   });
 
   it('should ask `requiresImprovement` about `to`', (): void => {

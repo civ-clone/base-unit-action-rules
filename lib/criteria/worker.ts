@@ -1,5 +1,6 @@
 import { hasMovesLeft, isCurrentTile } from '@civ-clone/core-unit/Rules/Action';
 import Available from '@civ-clone/core-tile-improvement/Rules/Available';
+import { canImproveCriterion } from '../CanImprove';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Dependencies from '../Dependencies';
 import Terraforms from '@civ-clone/base-unit-trait-terraforms/Terraforms';
@@ -10,8 +11,9 @@ import Unit from '@civ-clone/core-unit/Unit';
 
 /**
  * The criteria for building `Improvement` on the unit's own tile, in order: a unit that `Terraforms`, moves left, an
- * `Available` rule allowing `Improvement` there for the unit's player, the current tile, then the ruleset's `extra`
- * criteria (what else the improvement needs, such as water nearby), as they are.
+ * `Available` rule allowing `Improvement` there for the unit's player, no `CanImprove` rule refusing it there (an
+ * add-on's veto, `canImproveCriterion`), the current tile, then the ruleset's `extra` criteria (what else the
+ * improvement needs, such as water nearby), as they are.
  */
 export const terrainJob = (
   { ruleRegistry }: Pick<Dependencies, 'ruleRegistry'>,
@@ -27,6 +29,7 @@ export const terrainJob = (
         rule.validate(from, Improvement, unit.player())
       )
   ),
+  canImproveCriterion(Improvement, ruleRegistry),
   isCurrentTile,
   ...extra,
 ];

@@ -23,6 +23,15 @@ numbers, and builds their criteria and effects from these:
   registered `Action` (otherwise `UnknownAnchorError`), with the same priority (otherwise `AnchorPriorityError`): rules
   run by priority first. Without it, a package's actions come after those of the packages loaded before it.
 
+- `lib/CanImprove`: the `CanImprove` rule type (`[tile, Improvement, player] → boolean`), an add-on's veto on a tile
+  improvement: `Available` rules can only allow, so every `CanImprove` rule whose criteria match must answer `true`,
+  and one `false` keeps the improvement off the tile (none registered refuses nothing). `canImprove(tile, Improvement,
+  player, ruleRegistry)` asks them, and `canImproveCriterion(Improvement, ruleRegistry)` asks them about `from` (the
+  unit's own tile) and the unit's player, looking the rules up each time. `terrainJob` lists it straight after its
+  `Available` criterion, so a worker working of its own accord, choosing from the actions it is offered, leaves such a
+  tile alone too: a great person's tile improvement keeps Irrigation, Farmland and Mines off its tile, say. Register
+  `CanImprove` itself, not a subclass, as the registry caches its list by class.
+
 - `lib/RoutePlanner`: `new RoutePlanner({ engine, pathFinderRegistry, ruleRegistry, strategyNoteRegistry })`, one per
   set of rules. `goTo()` is a criterion that finds a route and keeps it, and `goToEffect(GoTo)` builds a `GoTo` that
   follows that route rather than searching for it again. `route()` and `routeEffect(RoadTo)` do the same for actions
@@ -71,7 +80,8 @@ numbers, and builds their criteria and effects from these:
     with `TradeMissions` and a home city: any foreign city (not from the sea), or another of its own player's cities
     when the ruleset's `qualifies(home, city)` holds.
   - `worker`: `terrainJob(deps, Improvement, ...extra)`, for building `Improvement` on the unit's own tile where an
-    `Available` rule allows it, with the ruleset's own `extra` criteria last (such as what counts as water nearby);
+    `Available` rule allows it and no `CanImprove` rule refuses it (`lib/CanImprove`), with the ruleset's own `extra`
+    criteria last (such as what counts as water nearby);
     `requiresImprovement(deps, Improvement)`, for an `extra` that needs one improvement on `to` before another;
     `terrainConversion(TerrainTypes, ...extra)`, for changing the terrain of a tile that is one of `TerrainTypes` (the
     ruleset's conversion table); and `cleanPollution(deps, Pollution)`. Each is for a unit that `Terraforms`.

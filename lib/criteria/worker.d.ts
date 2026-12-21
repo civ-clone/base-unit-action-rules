@@ -4,8 +4,9 @@ import Terrain from '@civ-clone/core-terrain/Terrain';
 import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
 /**
  * The criteria for building `Improvement` on the unit's own tile, in order: a unit that `Terraforms`, moves left, an
- * `Available` rule allowing `Improvement` there for the unit's player, the current tile, then the ruleset's `extra`
- * criteria (what else the improvement needs, such as water nearby), as they are.
+ * `Available` rule allowing `Improvement` there for the unit's player, no `CanImprove` rule refusing it there (an
+ * add-on's veto, `canImproveCriterion`), the current tile, then the ruleset's `extra` criteria (what else the
+ * improvement needs, such as water nearby), as they are.
  */
 export declare const terrainJob: (
   { ruleRegistry }: Pick<Dependencies, 'ruleRegistry'>,
