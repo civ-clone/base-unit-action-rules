@@ -32,7 +32,8 @@ export declare const canIncite: (
 ) => Criterion;
 /**
  * The criteria for bribing a unit, in order: a neighbouring tile, moves left, `DiplomaticMissions`, not from the sea, no
- * city on `to`, and exactly one unit there, a foreign one. No peace check: add one after these.
+ * city on `to`, and exactly one unit there, a foreign one that can be bribed (`isBribable`: not `Unbribable`). No peace
+ * check: add one after these.
  */
 export declare const bribeUnitCriteria: ({
   cityRegistry,

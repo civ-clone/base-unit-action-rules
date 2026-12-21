@@ -34,6 +34,7 @@
   "dependencies": {
     "@civ-clone/base-diplomacy": "^0.1.10",
     "@civ-clone/base-diplomacy-declaration-ceasefire": "^0.1.0",
+    "@civ-clone/base-unit-action-bribe-unit": "^0.1.1",
     "@civ-clone/base-unit-action-embark": "^0.1.0",
     "@civ-clone/base-unit-action-join-city": "^0.1.1",
     "@civ-clone/base-unit-trait-detonates": "^0.1.0",

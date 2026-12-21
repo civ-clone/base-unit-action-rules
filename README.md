@@ -64,7 +64,8 @@ numbers, and builds their criteria and effects from these:
   - `diplomat`: `diplomat(deps)` gives `diplomatCity` (the foreign city on `to` a unit with `DiplomaticMissions` could
     act on, not from the sea) and `diplomatCriteria`, which every action on that city shares. To list after them:
     `canSteal(deps, canStealFrom)`, `hasNoEmbassy(deps)` (no `Embassy` of its own held with the city's owner yet; a `TemporaryEmbassy` doesn't count) and
-    `canIncite(deps, isCapital)`. `bribeUnitCriteria(deps)`: a lone foreign unit outside a city. None has a peace check,
+    `canIncite(deps, isCapital)`. `bribeUnitCriteria(deps)`: a lone foreign unit outside a city, one that can be bribed (base-unit-action-bribe-unit's
+    `isBribable`: not `Unbribable`). None has a peace check,
     so a ruleset adds its own (`peaceCriteria`, `treatyGate`).
   - `tradeRoute`: `tradeRoute(deps, { qualifies })` gives `canEstablishTradeRoute` and `tradeRouteCriteria`, for a unit
     with `TradeMissions` and a home city: any foreign city (not from the sea), or another of its own player's cities
@@ -79,7 +80,8 @@ numbers, and builds their criteria and effects from these:
     `transportRegistry.hasUnit` first, as it is nearly always false) and `unloadCriteria`.
   - `orders`: `orders(deps)` gives the criteria for the orders a unit is given on its own tile: `fortifyCriteria`,
     `sleepCriteria`, `activateCriteria`, `disbandCriteria`, `noOrdersCriteria`, `foundCityCriteria`, `joinCityCriteria`
-    (with base-unit-action-join-city's `joinableCity`), `setHomeCityCriteria`, `exploreCriteria` and
+    (with base-unit-action-join-city's `joinableCity`), `setHomeCityCriteria` (never for a unit with the `NoHomeCity`
+    trait, `lib/NoHomeCity`), `exploreCriteria` and
     `automateCriteria`, each its own list so a ruleset can add to one.
 
 A library: it has no `main` and registers no rules. See `civ1-unit` for Civilization's unit actions.

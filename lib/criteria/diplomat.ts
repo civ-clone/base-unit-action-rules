@@ -10,6 +10,7 @@ import Tile from '@civ-clone/core-world/Tile';
 import HasEmbassy from '@civ-clone/base-diplomacy/Rules/HasEmbassy';
 import { hasOwnEmbassy } from '@civ-clone/base-diplomacy/lib/embassy';
 import Unit from '@civ-clone/core-unit/Unit';
+import { isBribable } from '@civ-clone/base-unit-action-bribe-unit/Unbribable';
 
 export interface Diplomat {
   // The foreign city on `to` a unit with `DiplomaticMissions` on land could act on, or `null`.
@@ -104,7 +105,8 @@ export const canIncite = (
 
 /**
  * The criteria for bribing a unit, in order: a neighbouring tile, moves left, `DiplomaticMissions`, not from the sea, no
- * city on `to`, and exactly one unit there, a foreign one. No peace check: add one after these.
+ * city on `to`, and exactly one unit there, a foreign one that can be bribed (`isBribable`: not `Unbribable`). No peace
+ * check: add one after these.
  */
 export const bribeUnitCriteria = ({
   cityRegistry,
@@ -122,7 +124,11 @@ export const bribeUnitCriteria = ({
   new Criterion((unit: Unit, to: Tile): boolean => {
     const units = unitRegistry.getByTile(to);
 
-    return units.length === 1 && units[0].player() !== unit.player();
+    return (
+      units.length === 1 &&
+      units[0].player() !== unit.player() &&
+      isBribable(units[0])
+    );
   }),
 ];
 

@@ -41,6 +41,7 @@ import UnitImprovementRegistry from '@civ-clone/core-unit-improvement/UnitImprov
 import UnitRegistry from '@civ-clone/core-unit/UnitRegistry';
 import { Water } from '@civ-clone/core-terrain/Types';
 import { expect } from 'chai';
+import NoHomeCity from '../lib/NoHomeCity';
 import orders from '../lib/criteria/orders';
 import transport from '../lib/criteria/transport';
 
@@ -777,6 +778,21 @@ describe('orders', (): void => {
     expect(setHomeCityCriteria[2].validate(soldier, there, there)).false;
     // No default for `from`: the rule is always asked with one.
     expect(setHomeCityCriteria[2].validate(soldier, here)).false;
+  });
+
+  it("should never offer a unit that has `NoHomeCity` a home city, even in its own player's city", (): void => {
+    const { unit, city, ...deps } = setUp(),
+      { setHomeCityCriteria } = orders(deps),
+      me = player('me'),
+      here = tile('here'),
+      greatPerson = unit(Land, me, here, { traits: [NoHomeCity] });
+
+    city(me, here);
+
+    expect(setHomeCityCriteria).length(3);
+    expect(setHomeCityCriteria[2].validate(greatPerson, here, here)).false;
+    expect(setHomeCityCriteria[2].validate(unit(Land, me, here), here, here))
+      .true;
   });
 
   it('should explore with a unit that `Fortifies` or a ship, and automate a unit that `Terraforms`', (): void => {
