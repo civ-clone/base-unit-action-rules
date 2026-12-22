@@ -17,6 +17,12 @@ import { isA } from '@civ-clone/core-unit/traits';
 import { joinableCity } from '@civ-clone/base-unit-action-join-city/joinableCity';
 import { tileHasCity } from './domain';
 
+/**
+ * The trait a unit is never offered a home city with (`NoHomeCity`), from here too, so a plugin can find it where a
+ *  game's sets have it without importing a module older releases lack.
+ */
+export { NoHomeCity };
+
 export interface OrderCriteria {
   // A unit that `Fortifies`, with moves left, on land.
   fortifyCriteria: Criterion[];

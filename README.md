@@ -91,7 +91,7 @@ numbers, and builds their criteria and effects from these:
   - `orders`: `orders(deps)` gives the criteria for the orders a unit is given on its own tile: `fortifyCriteria`,
     `sleepCriteria`, `activateCriteria`, `disbandCriteria`, `noOrdersCriteria`, `foundCityCriteria`, `joinCityCriteria`
     (with base-unit-action-join-city's `joinableCity`), `setHomeCityCriteria` (never for a unit with the `NoHomeCity`
-    trait, `lib/NoHomeCity`), `exploreCriteria` and
+    trait, `lib/NoHomeCity`, which these criteria give too), `exploreCriteria` and
     `automateCriteria`, each its own list so a ruleset can add to one.
 
 A library: it has no `main` and registers no rules. See `civ1-unit` for Civilization's unit actions.

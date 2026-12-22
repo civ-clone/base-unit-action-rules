@@ -1,5 +1,11 @@
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Dependencies from '../Dependencies';
+import NoHomeCity from '../NoHomeCity';
+/**
+ * The trait a unit is never offered a home city with (`NoHomeCity`), from here too, so a plugin can find it where a
+ *  game's sets have it without importing a module older releases lack.
+ */
+export { NoHomeCity };
 export interface OrderCriteria {
   fortifyCriteria: Criterion[];
   sleepCriteria: Criterion[];

@@ -15,6 +15,7 @@ import {
   isCurrentTile,
   isNeighbouringTile,
 } from '@civ-clone/core-unit/Rules/Action';
+import * as orderCriteria from '../lib/criteria/orders';
 import * as workerCriteria from '../lib/criteria/worker';
 import CanImprove, { canImprove, canImproveCriterion } from '../lib/CanImprove';
 import CanEnter from '@civ-clone/core-unit/Rules/CanEnter';
@@ -717,6 +718,12 @@ describe('transport', (): void => {
 });
 
 describe('orders', (): void => {
+  it('should give `NoHomeCity` from the order criteria too, for plugins finding it where it is', (): void => {
+    expect(
+      (orderCriteria as { NoHomeCity?: typeof NoHomeCity }).NoHomeCity
+    ).to.equal(NoHomeCity);
+  });
+
   it('should share the core criteria for sleep, disband and no orders', (): void => {
     const { sleepCriteria, disbandCriteria, noOrdersCriteria } = orders(
       setUp()
