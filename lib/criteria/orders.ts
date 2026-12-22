@@ -7,6 +7,7 @@ import { Fortified } from '@civ-clone/library-unit/UnitImprovements';
 import Fortifies from '@civ-clone/base-unit-trait-fortifies/Fortifies';
 import FoundsCities from '@civ-clone/base-unit-trait-founds-cities/FoundsCities';
 import { Naval } from '@civ-clone/library-unit/Types';
+import NoHomeCity from '../NoHomeCity';
 import Stowed from '@civ-clone/base-unit-action-embark/Busy/Stowed';
 import Terraforms from '@civ-clone/base-unit-trait-terraforms/Terraforms';
 import Tile from '@civ-clone/core-world/Tile';
@@ -15,6 +16,12 @@ import UnitImprovement from '@civ-clone/core-unit-improvement/UnitImprovement';
 import { isA } from '@civ-clone/core-unit/traits';
 import { joinableCity } from '@civ-clone/base-unit-action-join-city/joinableCity';
 import { tileHasCity } from './domain';
+
+/**
+ * The trait a unit is never offered a home city with (`NoHomeCity`), from here too, so a plugin can find it where a
+ *  game's sets have it without importing a module older releases lack.
+ */
+export { NoHomeCity };
 
 export interface OrderCriteria {
   // A unit that `Fortifies`, with moves left, on land.
@@ -31,7 +38,7 @@ export interface OrderCriteria {
   foundCityCriteria: Criterion[];
   // A unit that `FoundsCities`, with moves left, in a city it can join (`joinableCity`).
   joinCityCriteria: Criterion[];
-  // Any unit with moves left, in one of its player's cities.
+  // Any unit with moves left, in one of its player's cities, but not one that has `NoHomeCity`.
   setHomeCityCriteria: Criterion[];
   // A unit that `Fortifies`, or a `Naval` one, with moves left.
   exploreCriteria: Criterion[];
@@ -109,6 +116,10 @@ export const orders = ({
     hasMovesLeft,
     isCurrentTile,
     new Criterion((unit: Unit, to: Tile, from: Tile): boolean => {
+      if (unit.hasTrait(NoHomeCity)) {
+        return false;
+      }
+
       const city = cityRegistry.getByTile(from);
 
       if (!(city instanceof City)) {

@@ -10,6 +10,7 @@ import Tile from '@civ-clone/core-world/Tile';
 import HasEmbassy from '@civ-clone/base-diplomacy/Rules/HasEmbassy';
 import { hasOwnEmbassy } from '@civ-clone/base-diplomacy/lib/embassy';
 import Unit from '@civ-clone/core-unit/Unit';
+import * as bribeModule from '@civ-clone/base-unit-action-bribe-unit/BribeUnit';
 
 export interface Diplomat {
   // The foreign city on `to` a unit with `DiplomaticMissions` on land could act on, or `null`.
@@ -103,8 +104,36 @@ export const canIncite = (
   );
 
 /**
+ * Whether a unit can be bribed, as base-unit-action-bribe-unit's `bribe` module (its `BribeUnit` module, which every
+ * release has) says: its `isBribable`, or else not its `Unbribable` trait. A release with neither (0.1.0) has every
+ * unit bribable. Read from the module's namespace, so this package loads whichever release a game has.
+ */
+export const bribableOf = (
+  bribe: object = bribeModule
+): ((unit: Unit) => boolean) => {
+  const { isBribable, Unbribable } = bribe as {
+    isBribable?: unknown;
+    Unbribable?: unknown;
+  };
+
+  if (typeof isBribable === 'function') {
+    return isBribable as (unit: Unit) => boolean;
+  }
+
+  if (typeof Unbribable === 'function') {
+    return (unit: Unit): boolean =>
+      !unit.hasTrait(Unbribable as Parameters<Unit['hasTrait']>[0]);
+  }
+
+  return (): boolean => true;
+};
+
+const isBribable = bribableOf();
+
+/**
  * The criteria for bribing a unit, in order: a neighbouring tile, moves left, `DiplomaticMissions`, not from the sea, no
- * city on `to`, and exactly one unit there, a foreign one. No peace check: add one after these.
+ * city on `to`, and exactly one unit there, a foreign one that can be bribed (`isBribable`: not `Unbribable`). No peace
+ * check: add one after these.
  */
 export const bribeUnitCriteria = ({
   cityRegistry,
@@ -122,7 +151,11 @@ export const bribeUnitCriteria = ({
   new Criterion((unit: Unit, to: Tile): boolean => {
     const units = unitRegistry.getByTile(to);
 
-    return units.length === 1 && units[0].player() !== unit.player();
+    return (
+      units.length === 1 &&
+      units[0].player() !== unit.player() &&
+      isBribable(units[0])
+    );
   }),
 ];
 
