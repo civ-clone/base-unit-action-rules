@@ -65,7 +65,7 @@
     "@civ-clone/library-unit": "^0.1.17"
   },
   "peerDependencies": {
-    "@civ-clone/base-unit-action-bribe-unit": "^0.1.1",
+    "@civ-clone/base-unit-action-bribe-unit": "^0.1.0",
     "@civ-clone/core-unit": "^0.1.34"
   },
   "civ-clone": {

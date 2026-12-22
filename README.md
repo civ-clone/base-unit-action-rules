@@ -76,7 +76,8 @@ player, ruleRegistry)` asks them, and `canImproveCriterion(Improvement, ruleRegi
     `TemporaryEmbassy` doesn't count) and `canIncite(deps, isCapital)`. `bribeUnitCriteria(deps)`: a lone foreign unit
     outside a city, one that can be bribed (`bribableOf`: base-unit-action-bribe-unit's `isBribable`, or not its
     `Unbribable`, read from its `BribeUnit` module, so a release without them, 0.1.0, has every unit bribable). None has
-    a peace check, so a ruleset adds its own (`peaceCriteria`, `treatyGate`).
+    a peace check, so a ruleset adds its own (`peaceCriteria`, `treatyGate`). `diplomat` loads
+    base-unit-action-bribe-unit whenever it's loaded, so a package using any of these criteria needs it installed.
   - `tradeRoute`: `tradeRoute(deps, { qualifies })` gives `canEstablishTradeRoute` and `tradeRouteCriteria`, for a unit
     with `TradeMissions` and a home city: any foreign city (not from the sea), or another of its own player's cities
     when the ruleset's `qualifies(home, city)` holds.
