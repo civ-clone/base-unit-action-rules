@@ -1,4 +1,5 @@
 import {
+  bribableOf,
   bribeUnitCriteria,
   canIncite,
   canSteal,
@@ -372,6 +373,31 @@ describe('diplomat', (): void => {
 
     expect(firstFailing(criteria, envoy, lone)).equal(5);
     expect(criteria).length(6);
+  });
+
+  it('should ask base-unit-action-bribe-unit whether a unit can be bribed where its release says, and bribe any where it can’t', (): void => {
+    const { me, from, unit } = scene(),
+      plain = unit(me, from),
+      guarded = unit(me, from, { traits: [Unbribable] }),
+      asked: Unit[] = [];
+
+    // Its `isBribable` first, then its `Unbribable` trait.
+    expect(
+      bribableOf({
+        isBribable: (each: Unit): boolean => {
+          asked.push(each);
+
+          return false;
+        },
+      })(plain)
+    ).equal(false);
+    expect(asked).length(1);
+    expect(bribableOf({ Unbribable })(guarded)).equal(false);
+    expect(bribableOf({ Unbribable })(plain)).equal(true);
+    // A release with neither, 0.1.0: every unit can be bribed.
+    expect(bribableOf({})(guarded)).equal(true);
+    // The release installed here.
+    expect(bribableOf()(guarded)).equal(false);
   });
 
   it('should have no peace check: none of its criteria asks about interactions', (): void => {

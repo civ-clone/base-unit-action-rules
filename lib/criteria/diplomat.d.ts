@@ -31,6 +31,12 @@ export declare const canIncite: (
   isCapital: IsCapital
 ) => Criterion;
 /**
+ * Whether a unit can be bribed, as base-unit-action-bribe-unit's `bribe` module (its `BribeUnit` module, which every
+ * release has) says: its `isBribable`, or else not its `Unbribable` trait. A release with neither (0.1.0) has every
+ * unit bribable. Read from the module's namespace, so this package loads whichever release a game has.
+ */
+export declare const bribableOf: (bribe?: object) => (unit: Unit) => boolean;
+/**
  * The criteria for bribing a unit, in order: a neighbouring tile, moves left, `DiplomaticMissions`, not from the sea, no
  * city on `to`, and exactly one unit there, a foreign one that can be bribed (`isBribable`: not `Unbribable`). No peace
  * check: add one after these.

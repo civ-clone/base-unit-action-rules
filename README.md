@@ -15,7 +15,7 @@ numbers, and builds their criteria and effects from these:
     criteria and then `extra`.
   - `{ conversion, terrains, extra?, effect }`: `<prefix>:unit/action/terrain/<conversion's class name>`, on
     `terrainConversion(terrains, ...extra)`.
-  A row left out is an action the ruleset doesn't have; rows in another order are offered in that order.
+    A row left out is an action the ruleset doesn't have; rows in another order are offered in that order.
 - `lib/placeActions`: `placeActions(ruleRegistry, { after: id } | { before: id }, ...rules)` registers a package's own
   action rules at a place among those already registered: straight before the anchor, or straight after it (and after
   anything placed after it earlier). The place is settled once, when it is called, by registering the actions after it
@@ -24,9 +24,9 @@ numbers, and builds their criteria and effects from these:
   run by priority first. Without it, a package's actions come after those of the packages loaded before it.
 
 - `lib/CanImprove`: the `CanImprove` rule type (`[tile, Improvement, player] → boolean`), an add-on's veto on a tile
-  improvement: `Available` rules can only allow, so every `CanImprove` rule whose criteria match must answer `true`,
-  and one `false` keeps the improvement off the tile (none registered refuses nothing). `canImprove(tile, Improvement,
-  player, ruleRegistry)` asks them, and `canImproveCriterion(Improvement, ruleRegistry)` asks them about `from` (the
+  improvement: `Available` rules can only allow, so one `CanImprove` rule whose criteria match answering `false` keeps
+  the improvement off the tile; any other answer, or none registered, refuses nothing. `canImprove(tile, Improvement,
+player, ruleRegistry)` asks them, and `canImproveCriterion(Improvement, ruleRegistry)` asks them about `from` (the
   unit's own tile) and the unit's player, looking the rules up each time. `terrainJob` lists it straight after its
   `Available` criterion, so a worker working of its own accord, choosing from the actions it is offered, leaves such a
   tile alone too: a great person's tile improvement keeps Irrigation, Farmland and Mines off its tile, say. Register
@@ -72,10 +72,11 @@ numbers, and builds their criteria and effects from these:
     builds the overruled form of a treaty-breaking action, with its id from the ruleset's `id(name)`.
   - `diplomat`: `diplomat(deps)` gives `diplomatCity` (the foreign city on `to` a unit with `DiplomaticMissions` could
     act on, not from the sea) and `diplomatCriteria`, which every action on that city shares. To list after them:
-    `canSteal(deps, canStealFrom)`, `hasNoEmbassy(deps)` (no `Embassy` of its own held with the city's owner yet; a `TemporaryEmbassy` doesn't count) and
-    `canIncite(deps, isCapital)`. `bribeUnitCriteria(deps)`: a lone foreign unit outside a city, one that can be bribed (base-unit-action-bribe-unit's
-    `isBribable`: not `Unbribable`). None has a peace check,
-    so a ruleset adds its own (`peaceCriteria`, `treatyGate`).
+    `canSteal(deps, canStealFrom)`, `hasNoEmbassy(deps)` (no `Embassy` of its own held with the city's owner yet; a
+    `TemporaryEmbassy` doesn't count) and `canIncite(deps, isCapital)`. `bribeUnitCriteria(deps)`: a lone foreign unit
+    outside a city, one that can be bribed (`bribableOf`: base-unit-action-bribe-unit's `isBribable`, or not its
+    `Unbribable`, read from its `BribeUnit` module, so a release without them, 0.1.0, has every unit bribable). None has
+    a peace check, so a ruleset adds its own (`peaceCriteria`, `treatyGate`).
   - `tradeRoute`: `tradeRoute(deps, { qualifies })` gives `canEstablishTradeRoute` and `tradeRouteCriteria`, for a unit
     with `TradeMissions` and a home city: any foreign city (not from the sea), or another of its own player's cities
     when the ruleset's `qualifies(home, city)` holds.

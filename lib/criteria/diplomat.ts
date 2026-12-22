@@ -10,7 +10,7 @@ import Tile from '@civ-clone/core-world/Tile';
 import HasEmbassy from '@civ-clone/base-diplomacy/Rules/HasEmbassy';
 import { hasOwnEmbassy } from '@civ-clone/base-diplomacy/lib/embassy';
 import Unit from '@civ-clone/core-unit/Unit';
-import { isBribable } from '@civ-clone/base-unit-action-bribe-unit/Unbribable';
+import * as bribeModule from '@civ-clone/base-unit-action-bribe-unit/BribeUnit';
 
 export interface Diplomat {
   // The foreign city on `to` a unit with `DiplomaticMissions` on land could act on, or `null`.
@@ -102,6 +102,33 @@ export const canIncite = (
   new Criterion(
     (unit: Unit, to: Tile): boolean => !isCapital(cityRegistry.getByTile(to)!)
   );
+
+/**
+ * Whether a unit can be bribed, as base-unit-action-bribe-unit's `bribe` module (its `BribeUnit` module, which every
+ * release has) says: its `isBribable`, or else not its `Unbribable` trait. A release with neither (0.1.0) has every
+ * unit bribable. Read from the module's namespace, so this package loads whichever release a game has.
+ */
+export const bribableOf = (
+  bribe: object = bribeModule
+): ((unit: Unit) => boolean) => {
+  const { isBribable, Unbribable } = bribe as {
+    isBribable?: unknown;
+    Unbribable?: unknown;
+  };
+
+  if (typeof isBribable === 'function') {
+    return isBribable as (unit: Unit) => boolean;
+  }
+
+  if (typeof Unbribable === 'function') {
+    return (unit: Unit): boolean =>
+      !unit.hasTrait(Unbribable as Parameters<Unit['hasTrait']>[0]);
+  }
+
+  return (): boolean => true;
+};
+
+const isBribable = bribableOf();
 
 /**
  * The criteria for bribing a unit, in order: a neighbouring tile, moves left, `DiplomaticMissions`, not from the sea, no

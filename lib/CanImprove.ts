@@ -11,9 +11,9 @@ import Unit from '@civ-clone/core-unit/Unit';
 
 /**
  * Whether `Improvement` may be built on `tile` for `player` (`[tile, Improvement, player]`, as `Available` rules are
- * given them). `Available` rules can only allow, as any one of them passing is enough; these can only refuse. Every one
- * of these rules whose criteria match must answer `true`: one `false` keeps the improvement off the tile, and with none
- * registered any improvement an `Available` rule allows may be built.
+ * given them). `Available` rules can only allow, as any one of them passing is enough; these can only refuse. One of
+ * these rules whose criteria match answering `false` keeps the improvement off the tile; any other answer refuses
+ * nothing, and with none registered any improvement an `Available` rule allows may be built.
  *
  * A ruleset doesn't need one. It's for a tile an add-on keeps as it is, whatever the ruleset allows, such as a great
  * person's tile improvement that has taken the place of the farming and mining there:
@@ -32,8 +32,8 @@ export class CanImprove extends Rule<
 export default CanImprove;
 
 /**
- * Whether every `CanImprove` rule whose criteria match lets `Improvement` be built on `tile` for `player`. `true` with
- * none registered, which costs one lookup of the registry's own cached list.
+ * Whether no `CanImprove` rule whose criteria match refuses `Improvement` on `tile` for `player` (answers `false`). `true`
+ * with none registered, which costs one lookup of the registry's own cached list.
  */
 export const canImprove = (
   tile: Tile,
