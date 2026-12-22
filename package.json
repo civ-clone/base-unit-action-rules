@@ -1,6 +1,6 @@
 {
   "name": "@civ-clone/base-unit-action-rules",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "description": "Building blocks for a ruleset's unit action rules: an assembler that builds them from a table, in order, and places a package's own actions among them; route planning for go-to and the actions that build along a route, and the criteria for moving, attacking, landing, pillaging, breaking a treaty, diplomatic missions, trade routes, terrain work, boarding and leaving transports, and a unit's standing orders.",
   "repository": "git@github.com:civ-clone/base-unit-action-rules.git",
   "keywords": [
@@ -47,7 +47,7 @@
     "@civ-clone/base-unit-trait-submerged": "^0.1.0",
     "@civ-clone/base-unit-trait-terraforms": "^0.1.0",
     "@civ-clone/base-unit-trait-trade-missions": "^0.1.0",
-    "@civ-clone/core-city": "^0.1.28",
+    "@civ-clone/core-city": "^0.1.29",
     "@civ-clone/core-diplomacy": "^0.1.9",
     "@civ-clone/core-engine": "^0.1.0",
     "@civ-clone/core-player": "^0.1.0",
