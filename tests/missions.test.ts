@@ -6,6 +6,7 @@ import {
   diplomat,
   hasNoEmbassy,
 } from '../lib/criteria/diplomat';
+import CanGainCity from '@civ-clone/core-city/Rules/CanGainCity';
 import City from '@civ-clone/core-city/City';
 import CityRegistry from '@civ-clone/core-city/CityRegistry';
 import Criterion from '@civ-clone/core-rule/Criterion';
@@ -95,6 +96,7 @@ const setUp = () => {
     },
     city = (owner: Player, on: Tile): City => {
       const city = Object.assign(Object.create(City.prototype), {
+        _ruleRegistry: new RuleRegistry(),
         player: (): Player => owner,
         tile: (): Tile => on,
       }) as City;
@@ -316,6 +318,25 @@ describe('diplomat', (): void => {
 
     expect(criterion.validate(envoy, to)).false;
     expect(asked).eql([target, target]);
+  });
+
+  it('should refuse to incite a city the unit’s player can’t have, as `CanGainCity` says', (): void => {
+    const { city, me, them, from, to, unit, ...deps } = scene(),
+      ruleRegistry = new RuleRegistry(),
+      envoy = unit(me, from, { traits: [DiplomaticMissions] }),
+      criterion = canIncite({ ...deps, ruleRegistry }, (): boolean => false);
+
+    city(them, to);
+
+    expect(criterion.validate(envoy, to)).true;
+
+    ruleRegistry.register(
+      new CanGainCity(
+        new Effect((city: City, player: Player): boolean => player !== me)
+      )
+    );
+
+    expect(criterion.validate(envoy, to)).false;
   });
 
   it('should only bribe a lone foreign unit outside a city, in order', (): void => {

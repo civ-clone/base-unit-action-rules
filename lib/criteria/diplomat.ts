@@ -3,6 +3,7 @@ import {
   isNeighbouringTile,
 } from '@civ-clone/core-unit/Rules/Action';
 import City from '@civ-clone/core-city/City';
+import canGainCity from '@civ-clone/core-city/lib/canGainCity';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Dependencies from '../Dependencies';
 import DiplomaticMissions from '@civ-clone/base-unit-trait-diplomatic-missions/DiplomaticMissions';
@@ -96,12 +97,18 @@ export type IsCapital = (city: City) => boolean;
 
 // The city on `to` can be incited to revolt: it isn't a capital. List it after `diplomatCriteria`.
 export const canIncite = (
-  { cityRegistry }: Pick<Dependencies, 'cityRegistry'>,
+  {
+    cityRegistry,
+    ruleRegistry,
+  }: Pick<Dependencies, 'cityRegistry'> &
+    Partial<Pick<Dependencies, 'ruleRegistry'>>,
   isCapital: IsCapital
 ): Criterion =>
-  new Criterion(
-    (unit: Unit, to: Tile): boolean => !isCapital(cityRegistry.getByTile(to)!)
-  );
+  new Criterion((unit: Unit, to: Tile): boolean => {
+    const city = cityRegistry.getByTile(to)!;
+
+    return !isCapital(city) && canGainCity(city, unit.player(), ruleRegistry);
+  });
 
 /**
  * Whether a unit can be bribed, as base-unit-action-bribe-unit's `bribe` module (its `BribeUnit` module, which every

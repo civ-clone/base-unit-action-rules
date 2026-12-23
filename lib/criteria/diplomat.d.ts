@@ -27,7 +27,11 @@ export declare const hasNoEmbassy: ({
   Partial<Pick<Dependencies, 'ruleRegistry'>>) => Criterion;
 export type IsCapital = (city: City) => boolean;
 export declare const canIncite: (
-  { cityRegistry }: Pick<Dependencies, 'cityRegistry'>,
+  {
+    cityRegistry,
+    ruleRegistry,
+  }: Pick<Dependencies, 'cityRegistry'> &
+    Partial<Pick<Dependencies, 'ruleRegistry'>>,
   isCapital: IsCapital
 ) => Criterion;
 /**
