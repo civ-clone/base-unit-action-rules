@@ -79,11 +79,13 @@ const setUp = () => {
     cityRegistry = {
       getByTile: (tile: Tile) => cities.get(tile) ?? null,
     } as unknown as CityRegistry,
+    between = (a: Player, b: Player) =>
+      interactions
+        .filter(([x, y]) => (x === a && y === b) || (x === b && y === a))
+        .map(([, , peace]) => peace),
     interactionRegistry = {
-      getByPlayers: (a: Player, b: Player) =>
-        interactions
-          .filter(([x, y]) => (x === a && y === b) || (x === b && y === a))
-          .map(([, , peace]) => peace),
+      getByPlayers: between,
+      getDeclarationsByPlayers: between,
     } as unknown as InteractionRegistry,
     tileImprovementRegistry = {
       getByTile: (tile: Tile): TileImprovement[] =>
